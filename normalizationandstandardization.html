@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>归一化（Normalization）和标准化（standardization） · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">Math · 2025年1月4日</p>
+    <h1 class="art-title">归一化（Normalization）和标准化（standardization）</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_normalizationandstandardization.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月4日 — Lucas · 8 分钟阅读</p>
+    <div class="prose"><h2>Normalization和Standardization的区别</h2>
+<p>两者是指通常将数据按照一定的规则进行缩放或变换，使她们满足一定数值的范围或者分布的过程。</p>
+<p>normalization，中文也被称为归一化，主要指的是把数据压缩到某个固定的区间（常见[0,1])，比如 Simple Feature Scaling、 Min-Max，虽然，Simple Feature Scaling返回的区间并不是一定是[0,1]的区间，但是该算法是用了最大值来固定界限对数据进行缩放，场景会用于常见对于数值严格在某些区间内的算法或者场景，比如神经网络的激活函数。</p>
+<p>standardization，中文也被称为标准化，主要指的是让数据均值为0，标准差为1，进而可以用不同的量纲的变量通过变换后，能够统一的量纲进行比较。比如Z-Score。</p>
+<h2>为什么需要Normalization和Standardization</h2>
+<ol>
+<li>统一特征量纲：如果有些特征数字太大，而有些特征数字太小，会导致模型训练或者度量距离产生更大的影响，导致模型更“偏爱”这些特征。</li>
+<li>加快模型训练收敛速度：神经网络、梯度下降相关算法，如果输入特征分布范围相差太大，会导致训练速度变慢。</li>
+<li>提高算法性能：像KNN等基于距离度量的算法或基于距离矩阵的算法（聚类），如特征不在相似的数值区间，结果就会受到极大特征值的干扰，归一化后，各特征的贡献更均衡。</li>
+</ol>
+<h2>基础的三种算法</h2>
+<p>常见的、最基础的三种算法为Simple Feature Scaling、Min-Max以及Z-Score，但在数据科学中选择“最合适”是最重要的。</p>
+<h3>Simple Feature Scaling</h3>
+<p>Simple Feature Scaling的公式为如下：</p>
+<div class="ka-block" data-tex="%0Ax%5Ei%20%3D%20%5Cfrac%7Bx%7D%7B%20max%28x%29%7D%0A"></div>
+<p>其中x’为标准化后的值，x为当前数值，max(x)为数据集中最大值。</p>
+<h4>作用</h4>
+<ol>
+<li><strong>让数值统一范围</strong>：不缩小范围，特征差距可能有几倍甚至几十百倍，会导致某些算法受到数值较大的影响以及训练速度受到影响。</li>
+<li><strong>计算简单</strong>：只需要知道最大值，就能快速完成缩放。</li>
+<li><strong>对等Min-Max</strong>：在数据最小值等于0或者近似0的时候，与Min-Max的结果几乎一致。</li>
+</ol>
+<h4>原理</h4>
+<p>比如有一堆数[10,20,30,40]，它们最大值是40，如果用每个值去除以最大值得到的为：</p>
+<div class="ka-block" data-tex="%0A10%20%2F%2040%20%E2%80%89%3D%E2%80%890.25%20%5Cnewline%0A20%20%2F%2040%20%E2%80%89%3D%E2%80%890.5%20%5Cnewline%0A30%20%2F40%20%E2%80%89%3D%E2%80%890.75%20%5Cnewline%0A40%20%2F%2040%20%E2%80%89%3D%E2%80%891%0A"></div>
+<p>那这个时候就可以把原本10-40的区间的值，缩放到了0.25-1区间的值。</p>
+<h4>缺点1-受到的极值影响特别大</h4>
+<p>也就是数据里面最“极端”的高点( max(x) ），如果如果这个值特别大就会让其它的值缩放得特别小，导致信息变得不明显。</p>
+<p>比如数据集[10,20,30, 40000]，然后计算缩放的区间范围为：</p>
+<div class="ka-block" data-tex="%0A10%20%2F%2040000%20%E2%80%89%3D%E2%80%890.00025%20%5Cnewline%0A20%20%2F%2040000%20%E2%80%89%3D%E2%80%890.0005%20%5Cnewline%0A30%20%2F%2040000%20%E2%80%89%3D%E2%80%890.00075%20%5Cnewline%0A40000%20%2F%2040000%20%E2%80%89%3D%E2%80%891%0A"></div>
+<p>这个时候，导致缩放的范围为0.00025 - 1，会显得很多信息不明显，导致缩放相当于没有缩放，因为大的值还是会影响到模型。</p>
+<h4>缺点2-受到的负数影响特别大</h4>
+<p>也就是数据里面最“极端”的高点( max(x) ），如果如果这个值特别大就会让其它的值缩放得特别小，导致信息变得不明显。</p>
+<p>比如数据集[-30,10,20,30]，然后计算缩放的区间范围为：</p>
+<div class="ka-block" data-tex="%0A-30%20%2F%2030%20%E2%80%89%3D%E2%80%89-1%20%5Cnewline%0A10%20%2F%2030%20%E2%80%89%3D%E2%80%890.333%20%5Cnewline%0A20%20%2F%2030%20%E2%80%89%3D%E2%80%890.667%20%5Cnewline%0A30%20%2F%2030%20%E2%80%89%3D%E2%80%891%0A"></div>
+<p>这个时候，导致负数范围在[-1,0]之间，正数在[0-1]之间，可能导致缩放的范围拉得很大。</p>
+<h4>缺点3-只关心最大值不关心最小值</h4>
+<p>Simple Feature Scaling只关心最大值，所以区间不一定是[0,1]，比如[5,10,20,30]</p>
+<div class="ka-block" data-tex="%0A5%20%2F%2030%20%E2%80%89%3D%E2%80%890.167%20%5Cnewline%0A10%20%2F%2030%20%E2%80%89%3D%E2%80%890.333%20%5Cnewline%0A20%20%2F%2030%E2%80%89%3D%E2%80%890.667%20%5Cnewline%0A30%20%2F%2030%E2%80%89%3D%E2%80%891%0A"></div>
+<p>那么范围就是[0.167,1]</p>
+<h3>Min-Max</h3>
+<p>Min-Max算法的公式为：</p>
+<div class="ka-block" data-tex="%0Ax%5Ei%20%3D%20%5Cfrac%7Bx%5Ei%20-%20min%28x%29%7D%7Bmax%28x%29%20-%20min%28x%29%7D%0A"></div>
+<p>其中min(x)代表数据集中最小值，max(x)代表数据集中的最大中。</p>
+<h4>作用</h4>
+<ol>
+<li><strong>让数值统一范围</strong>：可以将数值缩小到0,1之间，避免大数值特征“主导”模型。</li>
+<li><strong>全面反应数据的分布</strong>：对比 Simple Feature Scaling，考虑了最小值和最大值，将最小值和最大值作为缩放的边界。</li>
+</ol>
+<h4>原理</h4>
+<p>Min-Max的作用是考虑了数据集中的最小值和最大值，将最小值最为尺子的最左端（起始位置），将最大值作为尺子的最右端（结束位置），然后将其它数值进行一个线性缩放，映射到这个尺子，就能表达出其它数值与最小值的相对距离占总范围的几成。</p>
+<p>但这里有两个问题，第一个为什么要用其它数量-最小值，第二个是为什么最大值-最小值。第一个问题即 x - min(x)，作用就是将最小数对齐，比如一个尺子默认为0，那么这个时候将其它数值-最小值，则将起点对齐为了最小数，比如数据集[10,20,30,40]，所有的其它数都会减去10，那么代表所有其它数对于这个尺子的起点都是10。</p>
+<div class="ka-block" data-tex="%0A10%20-%2010%20%E2%80%89%3D%E2%80%890%20%5Cnewline%0A20%20-%2010%20%E2%80%89%3D%E2%80%8910%20%5Cnewline%0A30%20-%2010%20%E2%80%89%3D%E2%80%8920%20%5Cnewline%0A40%20-%2010%20%E2%80%89%3D%E2%80%8930%0A"></div>
+<p>第二个问题即计算起点和终点之间的总范围（最大值与最小值相差多少），即尺子最左边（10）到最右边（40）之间的总范围，因为最终计算其它数值与最小值的相对距离，然后占总范围的多少。</p>
+<div class="ka-block" data-tex="%0A40%20-%2010%20%E2%80%89%3D%E2%80%8930%0A"></div>
+<p>那有了如上的值后，就可以直接计算出占总范围的值了：</p>
+<div class="ka-block" data-tex="%0A0%20%2F%2030%20%E2%80%89%3D%E2%80%890%20%5Cnewline%0A10%20%2F%2030%20%E2%80%89%3D%E2%80%890.333%20%5Cnewline%0A20%20%2F%2030%20%E2%80%89%3D%E2%80%890.667%20%5Cnewline%0A30%20%2F%2030%20%E2%80%89%3D%E2%80%891%0A"></div>
+<h4>缺点1-极值敏感</h4>
+<p>如果有极大值或者极小值，可能会让缩放后的数值信息压缩，和 Simple Feature Scaling 有同样的问题，其它所有数据会被挤在0或者1附近，比如观察数据为[10,20,30,40000]：</p>
+<div class="ka-block" data-tex="%0A%28%2010%20-%2010%20%29%20%2F%20%28%2040000%20-%2010%20%29%20%E2%80%89%3D%E2%80%890%20%5Cnewline%0A%28%2020%20-%2010%20%29%20%2F%20%28%2040000%20-%2010%20%29%20%E2%80%89%3D%E2%80%890.00025%20%5Cnewline%0A%28%2030%20-%2010%20%29%20%2F%20%28%2040000%20-%2010%20%29%20%E2%80%89%3D%E2%80%890.0005%20%5Cnewline%0A%28%2040000%20-%2010%20%29%20%2F%20%28%2040000%20-%2010%20%29%20%E2%80%89%3D%E2%80%891%0A"></div>
+<h3>Z-Score</h3>
+<p>Z-Score的公式为如下：</p>
+<div class="ka-block" data-tex="%0AZ-Score%20%3D%20%5Cfrac%7Bx%20-%20%5Cmu%20%7D%7B%5Csigma%7D%0A"></div>
+<p>其中x为当前值，μ为平均数，σ为标准差 。</p>
+<h4>作用</h4>
+<ol>
+<li><strong>消除量纲的影响</strong>：消除原始数据中的单位、范围相差很大的问题（比如收入和身高），以及用Z-score转换后，都会以0为中心，以标准差为1，变成没有单位的相对数值。</li>
+<li><strong>突出远高和远低于平均值的点</strong>：比如Z-Score为3，代表可能是一个非常优秀的值，而Z-Score为-3代表可能需要关注的一个值。</li>
+<li><strong>对算法有利</strong>：消除对于算法输入的时候，导致某些特征因为数值特别大造成的影响和收敛速度变慢的问题。</li>
+</ol>
+<h4>原理</h4>
+<p><strong>Z-Score</strong> 就让不同难度、不同平均水平的考试分数变得可比。</p>
+<p>假如有两个班——<strong>语文班</strong>和<strong>数学班</strong>，我们想比较小明和小红考得怎么样，但他们在<strong>不同班</strong>、<strong>不同难度</strong>的考试里拿分数：</p>
+<ul>
+<li><strong>语文班</strong>：平均分 60，标准差 5</li>
+<li><strong>数学班</strong>：平均分 80，标准差 10</li>
+</ul>
+<p>小明在语文班考了 <strong>70</strong> 分，离平均分 60 多了 10 分，相对于标准差 5，这个 10 分相当于是 <strong>2 个标准差</strong>：</p>
+<div class="ka-block" data-tex="%0A%2870%20-%2060%29%20%2F%205%20%E2%80%89%3D%E2%80%892%0A"></div>
+<p>小红在数学班考了 <strong>85</strong> 分，离平均分 80 多了 5 分，相对于标准差 10，这个 5 分相当于 <strong>0.5 个标准差：</strong></p>
+<div class="ka-block" data-tex="%0A%2885%20-%2080%29%20%2F%2010%3D0.5%0A"></div>
+<p>如果仅看<strong>绝对分数</strong>85 分比 70 分高，可是看<strong>Z-Score</strong>，2 比 0.5 大得多，说明 <strong>小明在自己班里比平均值高的幅度</strong>（2 个标准差）<strong>比小红在自己班里高的幅度</strong>（0.5 个标准差）<strong>要大</strong>，小明“相对表现”更突出。</p>
+<h4>缺点1-受到的极值影响大</h4>
+<p>虽然还是会受极端异常值影响，但不像 Min-Max 那么严重，因为 Z-Score 关注的是“平均值±标准差”的范围。如果极值特别夸张，也仍可能影响均值和标准差，但通常对中等程度的异常值有一定缓冲。</p>
+</div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pandas之Groupby · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">DataScience · 2025年1月12日</p>
+    <h1 class="art-title">Pandas之Groupby</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_groupbyofpandas.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月12日 — Lucas · 3 分钟阅读</p>
+    <div class="prose"><p>Pandas中的groupby用于将某些类别进行数据分组，然后对每个组分别执行基础的统计以及复杂的聚合、转换和过滤等操作。</p>
+<p>常见的用途有：</p>
+<ul>
+<li><strong>汇总统计</strong>：快速计算每组的总和、平均值等。</li>
+<li><strong>数据对比</strong>：比较不同组之间的表现差异。</li>
+<li><strong>异常值检测</strong>：发现某些组内的异常数据点。</li>
+<li><strong>特征工程</strong>：在机器学习中，利用组间统计量创建新特征（如组内平均、组内计数等）。</li>
+<li><strong>数据清洗</strong>：根据组的统计信息进行数据修正或填补缺失值。</li>
+</ul>
+<h2>基础统计</h2>
+<p>比如数据电商的水果销售数据，然后进行多种不同分组的统计，第一种按照水果类别进行统计总销售额：</p>
+<pre><code class="language-python">import pandas as pd
+
+data = {
+    'Date': ['2023-01-01', '2023-01-01', '2023-01-02', '2023-01-02',
+           '2023-01-03', '2023-01-03', '2023-01-04', '2023-01-04'],
+    'Category': ['水果', '蔬菜', '水果', '饮料', '蔬菜', '饮料', '水果', '蔬菜'],
+    'Sell': [200, 150, 220, 180, 160, 190, 210, 170]
+}
+
+df = pd.DataFrame(data)
+
+grouped = df.groupby('Category')['Sell'].sum()
+
+&gt;&gt;&gt; print(grouped)
+Category
+水果    630
+蔬菜    480
+饮料    370
+Name: Sell, dtype: int64
+</code></pre>
+<p>第二种为按照两个数据进行分组，这里按照日期和水果类别统计：</p>
+<pre><code class="language-python">grouped = df.groupby(['Date', 'Category'])['Sell'].sum()
+
+&gt;&gt;&gt; print(grouped)
+Date        Category
+2023-01-01  水果          200
+            蔬菜          150
+2023-01-02  水果          220
+            饮料          180
+2023-01-03  蔬菜          160
+            饮料          190
+2023-01-04  水果          210
+            蔬菜          170
+Name: Sell, dtype: int64
+</code></pre>
+<h2>复杂统计</h2>
+<p>常见的复杂统计主要几种在聚合(aggregation)、转换(transformation)和过滤(Filtering)。</p>
+<h3>聚合</h3>
+<p>聚合用于将分组用于一个或者多个统计函数，比如sum/mean/max/min/count等，调用聚合需要使用agg方法。</p>
+<pre><code class="language-python">grouped = df.groupby(['Category'])['Sell'].agg(['sum', 'max', 'min'])
+
+&gt;&gt;&gt; print(grouped)
+          sum  max  min
+Category
+水果        630  220  200
+蔬菜        480  170  150
+饮料        370  190  180
+</code></pre>
+<h3>转换</h3>
+<p>对每个组内的数据进行转换，返回一个原数据大小相同的副本结果（即非分组前的大小，但是统计还是按照分组再进行统计），转换需要使用transform方法，该方法接受一个函数或者lambda函数，用于转换每个组内的每个值。</p>
+<pre><code class="language-python">grouped = df.groupby(['Category'])['Sell'].transform(lambda x : x + 1)
+
+&gt;&gt;&gt; print(grouped)
+0    201
+1    151
+2    221
+3    181
+4    161
+5    191
+6    211
+7    171
+</code></pre>
+<h3>过滤</h3>
+<p>根据某些条件筛选出满足条件的**组（这里是组为单位），**并返回原始数据不包含筛选掉的组的数据，需要使用filter方法进行过滤。</p>
+<p>比如下面的方法，按照类别统计了后，其中饮料的组别筛除了，所以返回的数据里面没有饮料的类别。</p>
+<pre><code class="language-python">grouped = df.groupby(['Category']).filter(lambda x : x['Sell'].sum() &gt; 400)
+
+print(grouped)
+
+0  2023-01-01       水果   200
+1  2023-01-01       蔬菜   150
+2  2023-01-02       水果   220
+4  2023-01-03       蔬菜   160
+6  2023-01-04       水果   210
+7  2023-01-04       蔬菜   170
+
+#原始数据对比
+         Date Category  Sell
+0  2023-01-01       水果   200
+1  2023-01-01       蔬菜   150
+2  2023-01-02       水果   220
+3  2023-01-02       饮料   180
+4  2023-01-03       蔬菜   160
+5  2023-01-03       饮料   190
+6  2023-01-04       水果   210
+7  2023-01-04       蔬菜   170
+</code></pre>
+</div>
+    
+    <div class="art-tags">
+      <a class="tag" href="tags/Pandas.html">Pandas</a>
+    </div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

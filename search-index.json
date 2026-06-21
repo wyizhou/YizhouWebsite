@@ -1,0 +1,253 @@
+[
+  {
+    "title": "Ridge回归",
+    "excerpt": "",
+    "tags": [
+      "Linear Regression"
+    ],
+    "category": "Math",
+    "slug": "ridgereg"
+  },
+  {
+    "title": "Gird Search",
+    "excerpt": "",
+    "tags": [
+      "模型评估"
+    ],
+    "category": "DataScience",
+    "slug": "gridsearch"
+  },
+  {
+    "title": "模型评估：MSE和R2值",
+    "excerpt": "",
+    "tags": [
+      "模型评估"
+    ],
+    "category": "DataScience",
+    "slug": "mseandr2"
+  },
+  {
+    "title": "矩阵计算",
+    "excerpt": "",
+    "tags": [],
+    "category": "Math",
+    "slug": "matrixcalc"
+  },
+  {
+    "title": "Pandas之Groupby",
+    "excerpt": "",
+    "tags": [
+      "Pandas"
+    ],
+    "category": "DataScience",
+    "slug": "groupbyofpandas"
+  },
+  {
+    "title": "多次多项式回归",
+    "excerpt": "",
+    "tags": [
+      "Linear Regression"
+    ],
+    "category": "Math",
+    "slug": "multiplepolynomialregression"
+  },
+  {
+    "title": "长格式和宽格式",
+    "excerpt": "",
+    "tags": [],
+    "category": "DataScience",
+    "slug": "longwidedata"
+  },
+  {
+    "title": "线性回归",
+    "excerpt": "",
+    "tags": [
+      "Linear Regression"
+    ],
+    "category": "Math",
+    "slug": "linearreg"
+  },
+  {
+    "title": "变量的相关性计算",
+    "excerpt": "",
+    "tags": [],
+    "category": "Math",
+    "slug": "variablecorrelation"
+  },
+  {
+    "title": "标准差",
+    "excerpt": "",
+    "tags": [],
+    "category": "Math",
+    "slug": "standarddeviation"
+  },
+  {
+    "title": "Pandas处理无效值和缺失值",
+    "excerpt": "",
+    "tags": [
+      "Pandas"
+    ],
+    "category": "DataScience",
+    "slug": "handlingmissinginvalidvalues"
+  },
+  {
+    "title": "归一化（Normalization）和标准化（standardization）",
+    "excerpt": "",
+    "tags": [],
+    "category": "Math",
+    "slug": "normalizationandstandardization"
+  },
+  {
+    "title": "用于数据科学的SQL",
+    "excerpt": "",
+    "tags": [
+      "SQL"
+    ],
+    "category": "DataScience",
+    "slug": "sqlforanalysis"
+  },
+  {
+    "title": "数据科学方法论",
+    "excerpt": "",
+    "tags": [],
+    "category": "DataScience",
+    "slug": "data-science-methodology"
+  },
+  {
+    "title": "6-极光计划实证：回血！",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2024-03-08-aurora-plan-6"
+  },
+  {
+    "title": "5-极光计划实证：策略调整",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2024-01-08-aurora-plan-5"
+  },
+  {
+    "title": "4-极光计划实证：经历了熊市才算成长",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2023-12-08-aurora-plan-4"
+  },
+  {
+    "title": "3-极光计划实证：小起小落",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2023-11-08-aurora-plan-3"
+  },
+  {
+    "title": "最近搭建了一台家用Nas",
+    "excerpt": "",
+    "tags": [],
+    "category": "Developer",
+    "slug": "home-nas"
+  },
+  {
+    "title": "2-极光计划实证：当头一棒",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2023-10-08-aurora-plan-2"
+  },
+  {
+    "title": "1-极光计划实证：启航",
+    "excerpt": "",
+    "tags": [
+      "极光计划"
+    ],
+    "category": "Investment",
+    "slug": "2023-09-08-aurora-plan-1"
+  },
+  {
+    "title": "GPU服务器的多人环境搭建",
+    "excerpt": "",
+    "tags": [],
+    "category": "Developer",
+    "slug": "gpu-server"
+  },
+  {
+    "title": "Google Hacking Test",
+    "excerpt": "",
+    "tags": [],
+    "category": "Misc",
+    "slug": "google-hacking-test"
+  },
+  {
+    "title": "基于LXC容器的Openwrt搭建",
+    "excerpt": "",
+    "tags": [],
+    "category": "Developer",
+    "slug": "lxcopenwrt"
+  },
+  {
+    "title": "前端的技术栈理解",
+    "excerpt": "",
+    "tags": [],
+    "category": "Developer",
+    "slug": "frontend-terms"
+  },
+  {
+    "title": "人工智能基础名词理解",
+    "excerpt": "",
+    "tags": [],
+    "category": "DataScience",
+    "slug": "inteliigence-terms"
+  },
+  {
+    "title": "(二)漫话中文分词：Trie、KMP、AC自动机",
+    "excerpt": "",
+    "tags": [
+      "中文分词"
+    ],
+    "category": "Developer",
+    "slug": "chinesecutwords-2"
+  },
+  {
+    "title": "(一)漫话中文分词：最大匹配,双向最大,最小词数",
+    "excerpt": "",
+    "tags": [
+      "中文分词"
+    ],
+    "category": "Developer",
+    "slug": "chinesecutwords-1"
+  },
+  {
+    "title": "理解条件概率",
+    "excerpt": "",
+    "tags": [
+      "概率"
+    ],
+    "category": "Math",
+    "slug": "learning-conditional-probability"
+  },
+  {
+    "title": "理解连续数据和离散数据",
+    "excerpt": "",
+    "tags": [],
+    "category": "Math",
+    "slug": "continuous-data-and-discrete-data"
+  },
+  {
+    "title": "Short XSS",
+    "excerpt": "",
+    "tags": [],
+    "category": "Misc",
+    "slug": "short-xss"
+  }
+]

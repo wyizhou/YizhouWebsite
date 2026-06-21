@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用于数据科学的SQL · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">DataScience · 2024年12月29日</p>
+    <h1 class="art-title">用于数据科学的SQL</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_sqlforanalysis.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2024年12月29日 — Lucas · 10 分钟阅读</p>
+    <div class="prose"><p>如今在数据科学中使用SQL查询数据是常见的操作，而大部分以表格（行和列）展示数据的数据格式，几乎都支持使用SQL进行查询，比如Dataframe、Excel。</p>
+<p>同时通过Jupyter Notebook提供的Magic Statements和IPython_SQL，能够让SQL和Python进行非常方便的结合。</p>
+<h2>SQL</h2>
+<p>SQL全称为Structured Query Language 结构化查询语言，是基于Edgar F. Codd在1970年提出的关系模型理论，该模型引入了表（表格形式的数据结构）来表示数据以及其关系的概念，所以可以理解为最初的定位是用于操作和查询关系型数据库。</p>
+<p>SQL 于 1986 年被 <strong>ANSI</strong>（美国国家标准学会）采纳，并于 1987 年被 <strong>ISO</strong>（国际标准化组织）采纳为关系型数据库的标准语言，所以目前制定标准的主要由ANSI和ISO两个组织。</p>
+<p>SQL是一个标准，也是一个总称，SQL的定义了两个核心部分，第一个是标准的查询语句和标准的数据类型。</p>
+<p>除了上述的这些子集，还有一些扩展的高级功能的子集，比如对非结构化数据的支持，使得SQL能够支持NoSQL、NewSQL以及大数据系统应用。</p>
+<h2>查询语句</h2>
+<p>查询语句主要是围绕着DDL、DML、DCL以及TCL几个核心的子集开展，而常见的SELCT、CREATE都是属于这些子集，核心子集每个数据库（DBMS）都是支持的，但是每个数据库针对于SQL的扩展都会都会有一些差异，所以如果考虑到迁移性，应该尽可能使用标准的核心SQL语句。</p>
+<h3>DDL（Data Definition Language）</h3>
+<p>DDL（数据定义语言），理解为数据库的地基，负责定义和修改数据库结构和对象（如表、视图和索引等），典型的语句有CREATE、ALTER和DROP等。</p>
+<h3>DML（Data Manipulation Language）</h3>
+<p>DML（数据操作语言），作用于操作数据库的数据，对数据库中的数据进行查询、插入、更新和删除等操作，典型的语句有 Select查询数据、 Insert插入数据、Update更新修改数据、 Delete删除数据等。</p>
+<p>DQL（Data Query Language）是专门用于查询的子集，但是是由DML下的子集，所以DML包含查询。</p>
+<h3>DCL（Data Control Language）</h3>
+<p>DCL（数据控制语言），作用于控制用户权限，管理数据库对象的访问权限，典型的语句有Grant和Revoke等。</p>
+<h3>TCL（Transaction Control Language）</h3>
+<p>TCL（事物控制语言）是SQL子集，作用于管理事物，确保数据库操作的完整性，典型的语句有Commit、Rollback和Savepoint等。</p>
+<h2>数据类型</h2>
+<p>SQL除了操作查询数据的语句部分，还有定义了数据的类型，比如数值、字符串、日期、布尔值等，大部分都是比较好理解的，但日期则可以根据需求不同采用不同的日期类型，SQL定义了DATE、TIME和TIMESTAMP类型，主要差异在于：</p>
+<ol>
+<li>DATE：DATE类型有8位数，分别为YYYYMMDD。</li>
+<li>TIME：TIME类型有6位数，分别为HHMMSS。</li>
+<li>TIMESTAMP：TIMESTAMP有20位数，分别为YYYYXXDDHHMMSSZZZZZZ，其中XX代表月份，ZZZZZZ代表微秒。</li>
+</ol>
+<h2>一些记录</h2>
+<p>大部分SQL可以很容易查询到用法，但是部分查询在性能和实现则有一定的区别，同时也有存在多种解决方式。</p>
+<h3>Primary Key</h3>
+<p>数据库中主键有如下几个功能：</p>
+<ol>
+<li>唯一性：设置为主键的属性（数据库中被映射为了列），是唯一值，能够避免数据重复。</li>
+<li>一致性和完整性：主键确保表每一行都有一个唯一的标识符，这对于维护数据的一致性非常重要。</li>
+<li>关联性：在关系型数据库中，主键用于建立表与表之间的关系（通过外键引用）。</li>
+<li>加速：数据库在创建主键的时候，会为主键创建索引，使得通过主键查询会非常快。</li>
+</ol>
+<h3>ER模型和ERD图</h3>
+<h4>Entity-Relationship Model（ER模型）</h4>
+<p>ER模型是用于设计实体关系模型的基础理论，关注实体（比如人）、实体的属性（比如人的头发、身高、体重、肤色等）以及相互之间的关联，ER模型的好处是可以针对字段进行规划关联、字段类型、主键以及多对一还是一对多等关系，同时设计完成后可以自动化生成sql进行自动建立数据库结构。</p>
+<h4>Entity Relationship Diagram（ERD图）</h4>
+<p>而ERD则是ER的一种图的实现，基于ER理论通过ERD进行设计实体关系图，会更加直观。</p>
+<h4>优势</h4>
+<p>如果只是画图，很多都可以画，但是ER模型和ERD都是专用数据库设计的，所以有很多其它画图工具达不到的功能，比如自动根据ERD图生成SQL脚本。</p>
+<h3>字符串查询和范围查询</h3>
+<p>SQL使用字符串进行查询，可以只给出部分关键词进行模糊查询，其中有%代表通配符（即匹配任何事情）。</p>
+<pre><code class="language-sql">select * from tablename where name like 'R%'
+</code></pre>
+<p>范围查询可以使用between和in关键词，比如查询2000-2010年之间的数据，使用比较运算符的大于等于和小于等于进行查询：</p>
+<pre><code class="language-sql">select * from tablename where RealseYear &gt;= 2000 AND RealseYear &lt;= 2010;
+</code></pre>
+<p>而上面的方式，同样使用比较运算符between和and等替：</p>
+<pre><code class="language-sql">select * from tablename where RealseYear BETWEEN 2000 and 2010;
+</code></pre>
+<p>再比如检查是不是等于某些值：</p>
+<pre><code class="language-sql">select * from tablename where Country = 'UK' OR Country = 'US';
+</code></pre>
+<p>这样给定几个值的查询可以使用in关键词，然后给定一个元组：</p>
+<pre><code class="language-sql">select * from tablename where Country in ('UK','US');
+</code></pre>
+<h3>排序</h3>
+<p>SQL的排序使用语法：</p>
+<pre><code class="language-sql">SELECT * FROM TABLE ORDER BY COLUMN
+</code></pre>
+<p>指定排序列是一种方式，也可以给数值选定列排序，比如选择返回的数据集中的第二列进行排序：</p>
+<pre><code class="language-sql">SELECT * FROM TABLE ORDER BY 2
+</code></pre>
+<h3>分组</h3>
+<p>SQL中使用GROUP BY关键词对结果进行分组，GROUP BY常与 聚合函数（如MAX、 MIN、COUNT、SUM）一起使用，对每组数据进行汇总计算，同时还可以使用HAVING关键词对分组结果进行过滤筛选。</p>
+<h4>GROUP BY</h4>
+<p>SQL中使用GROUP BY关键词对结果进行分组，将具有相同值的行归为一组。</p>
+<pre><code class="language-sql">SELECT column1, column2 FROM table_name GROUP BY column1, column2;
+</code></pre>
+<p>比如：</p>
+<pre><code class="language-markdown">| product | category | quantity |
+
+|---------|----------|----------|
+
+| apple  | fruit  | 10    |
+
+| banana | fruit  | 20    |
+
+| carrot | vegetable| 15    |
+
+| apple  | fruit  | 5    |
+
+</code></pre>
+<p>然后分组进行计算：</p>
+<pre><code class="language-sql">SELECT category, SUM(quantity) AS total_quantity
+
+FROM sales
+
+GROUP BY category;
+</code></pre>
+<p>结果为：</p>
+<pre><code class="language-markdown">| category  | total_quantity |
+
+|------------|----------------|
+
+| fruit   | 15       |
+</code></pre>
+<h4>HAVING</h4>
+<p>HAVING关键词用于筛选分组后的结果，与where不同的是，where会在分组前对原始数据进行筛选，而HAVING则是分组后的数据筛选，比如：</p>
+<pre><code class="language-sql">SELECT category, SUM(quantity) AS total_quantity
+
+FROM sales
+
+GROUP BY category
+
+HAVING total_quantity &gt; 20;
+</code></pre>
+<h3>子查询</h3>
+<p>子查询与嵌套查询是一个意思，都是指SQL中将一个查询语句嵌套在另外一个查询语句中作为<strong>条件</strong>或者<strong>数据源</strong>。</p>
+<p>子查询根据使用不同，可以返回单个值或者多个值来配合外部的查询。</p>
+<p>一般在SQL语句中，子查询用括号包裹，并且存在于SELECT中作为列，WHERE作为条件，FROM或JOIN作为表。</p>
+<h4>SELECT</h4>
+<p>子查询返回多个或者单个值，作为外部查询的列值。</p>
+<pre><code class="language-sql">SELECT *, ( SELECT name FROM table2 ) as name FROM table1;
+</code></pre>
+<h4>WHERE</h4>
+<p>子查询返回一个或者多个值，用于过滤外部查询的结果。</p>
+<pre><code class="language-sql">SELECT * FROM table1 WHERE age &gt; ( SELECT avg(age) FROM table2 where age &gt;= 18) ;
+</code></pre>
+<p>返回子查询中的结果，也就是name和age。</p>
+<h4>FROM或JOIN</h4>
+<p>子查询返回一张虚拟表，供外部查询和使用，但作为这种使用，子查询必须有一个别名，不然SQL引擎无法识别子查询的结果表。</p>
+<pre><code class="language-sql">SELECT * FROM (SELECT name,age FROM table2 where age &gt;= 18) as subquery ;
+
+----第二种
+
+SELECT t1.name, t1.age FROM table1 AS t1
+
+LEFT JOIN
+
+（SELECT name, age from table2 where age &gt;= 18） AS t2
+
+ON t1.name = t2.name
+</code></pre>
+<h3>聚合函数</h3>
+<p>聚合函数不是SQL语言内置的，功能是由DBMS提供实现的，但SQL定义了一些基础的标准聚合函数，这些函数是可以达到夸平台的通用基础聚合函数，被大部分DBMS实现：</p>
+<ol>
+<li>COUNT：计算行数</li>
+<li>SUM：计算列的综合</li>
+<li>AVG：计算列的平均值</li>
+<li>MAX：计算列的最大值</li>
+<li>MIN：计算列的最小值</li>
+</ol>
+<p>除此之外，SQL还定义了部分稍微高级的聚合函数，比如<strong>EVERY、ANY、SOME</strong>等，但这些都不是被DBMS默认实现，所以不同的数据库提供的聚合函数可能有一些差异，</p>
+<p>除此之外还有一个MID函数比较有意思，可以从字段的值里面提取指定位置的字符串。</p>
+<pre><code class="language-sql">SELECT MID(column_name, start, length) from table_name;
+</code></pre>
+<p>其中start为开始位置，而length为从开始位置开始计算提取多长。</p>
+<h4>日期函数</h4>
+<p>日期函数有助于在时间格式提取相关的值，比如YEAR、MONTH、DAY、WEEK、HOUR、MINUTE等，可以提取日期中的年、月、天、星期、小时和分钟，而还有DATEDIFF则可以计算两个日期之间的间隔，FROM_DAYS则是将天转换为日期，适用于日期相减的结果的时候使用。</p>
+<p>除此之外，还有一些特殊的寄存器，比如CURRENT_DATE、CURRENT_TIME储存着当前的日期和当前的时间。</p>
+<h4>标量和聚合</h4>
+<p>SQL的函数可以分位聚合和标量函数，标量函数即对每一行进行计算，返回每一行的单个值，即输入多少行，返回多少行，典型的比如MONTH提取每行的月份和ROUND对输入的行的数值进行小数位设定。</p>
+<p>聚合函数即对多行数据进行计算，并返回单个值的函数，即输入多行，返回单个值，典型的就是COUNT函数。</p>
+<h3>多表查询</h3>
+<p>多表查询有<strong>子查询、隐式JOIN和JOIN ON操作符</strong>来进行多表的查询。</p>
+<h4>子查询</h4>
+<p>比如下面的查询，想筛选部门地址为’10001’的所有员工，但是employees表没有部门的地址信息，只有departments表有，所有就可以通过子查询进行多表筛选。</p>
+<pre><code class="language-sql">SELECT * FROM employees
+
+WHERE DEP_ID IN
+
+(SELECT DEPT_ID_DEP FROM departments where loc_id = '10001')
+</code></pre>
+<h4>隐式JOIN</h4>
+<p>当查询中未指定连接条件（例如 ON 或 WHERE），每张表的每一行会与另一张表的每一行组合，形成笛卡尔积。</p>
+<pre><code class="language-sql">table1:
+
+**id**	**name**
+
+1	Alice
+
+2	Bob
+
+Table2:
+
+**product_id**	**product_name**
+
+101	Laptop
+
+102	Smartphone
+</code></pre>
+<p>查询结果：</p>
+<pre><code class="language-sql">SELECT * FROM table1, table2;
+
+**id**	**name**	**product_id**	**product_name**
+
+1	Alice	101	Laptop
+
+1	Alice	102	Smartphone
+
+2	Bob	101	Laptop
+
+2	Bob	102	Smartphone
+</code></pre>
+<p>但隐式JOIN可以通过条件来限定返回的内容，限定了过后，实际上是和Inner Join逻辑是相同的：</p>
+<pre><code class="language-sql">SELECT * FROM TABLE1, TABLE2 WHERE TABLE1.name = TABLE2.name;
+</code></pre>
+</div>
+    
+    <div class="art-tags">
+      <a class="tag" href="tags/SQL.html">SQL</a>
+    </div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模型评估：MSE和R2值 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">DataScience · 2025年1月19日</p>
+    <h1 class="art-title">模型评估：MSE和R2值</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_mseandr2.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月19日 — Lucas · 2 分钟阅读</p>
+    <div class="prose"><p>MSE和R Square是在回归分析中常用的评估指标，其中MSE评估模型的误差大小，主要用于关注预测精准度的场景，而R Square评估模型的拟合能力，用于评估模型是否能很好的解释数据，也可以将两个指标进行结合使用来评估模型。</p>
+<p>下面用一个外卖的数据来演示MSE和R Square两个指标：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>配送距离(x)</th>
+<th>真实配送时间(y)</th>
+<th>预测时间(y-)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1km</td>
+<td>10min</td>
+<td>12min</td>
+</tr>
+<tr>
+<td>2km</td>
+<td>15min</td>
+<td>14min</td>
+</tr>
+<tr>
+<td>3km</td>
+<td>20min</td>
+<td>22min</td>
+</tr>
+<tr>
+<td>4km</td>
+<td>35min</td>
+<td>30min</td>
+</tr>
+<tr>
+<td>5km</td>
+<td>70min</td>
+<td>65min</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Mean Square Error</h2>
+<p>Mean Square Error通过计算预测值和真实值的误差来衡量模型的预测精准度问题，其计算公式为：
+<span class="ka-inline" data-tex="%0AMSE%20%3D%20%5Cfrac%7B1%7D%7Bn%7D%28y_i%20-%20%5Chat%20y_i%29%5E2%0A"></span></p>
+<ol>
+<li><span class="ka-inline" data-tex="y_i"></span>：真实预测值</li>
+<li><span class="ka-inline" data-tex="%5Chat%20y_i"></span>：模型预测值</li>
+<li><span class="ka-inline" data-tex="n"></span>：数据点的数量</li>
+</ol>
+<p>计算过程为：
+<span class="ka-inline" data-tex="%0AMSE%20%3D%20%5Cfrac%7B1%7D%7B5%7D%20%5Ccdot%20%28%20%2810-12%29%5E2%20%2B%20%2815-14%29%5E2%20%2B%20%2820-22%29%5E2%20%2B%20%2835-30%29%5E2%20%2B%20%2870-65%29%5E2%20%29%20%5Cnewline%0AMSE%20%3D%20%5Cfrac%7B1%7D%7B5%7D%20%5Ccdot%20%28%204%20%2B%201%20%2B%204%20%2B%2025%20%2B%2025%20%29%20%5Cnewline%0AMSE%20%3D%20%5Cfrac%7B1%7D%7B5%7D%20%5Ccdot%2059%20%5Cnewline%0AMSE%20%3D%2011.8%0A"></span>
+MSE的值越小（即越接近0）说明模型预测误差很小，预测很准，如果MSE越大说明模型预测误差很大，预测不准确。</p>
+<h2>R Square</h2>
+<p>R Square的公式为如下，作用是评估模型的拟合能力，也就是对于数据的解释能力：
+<span class="ka-inline" data-tex="%0AR%5E2%20%3D%201%20-%20%5Cfrac%7BSSE%7D%7BSST%7D%0A"></span>
+其中SST为平方总和，也就是计算每个真实值与真实均值差的平方之和：
+<span class="ka-inline" data-tex="%0A%5Cbar%20y%20%3D%20%2810%20%2B%2015%20%2B%2020%20%2B%2035%20%2B%2070%29%20%2F%205%20%3D%2030%20%5Cnewline%0ASST%20%3D%20%2810-30%29%5E2%20%2B%20%2815%20-%2030%29%5E2%20%2B%20%2820%20-%2030%29%5E2%20%2B%20%2835%20-%2030%29%5E2%20%2B%20%2870%20-%2030%29%5E2%20%3D%202350%0A"></span>
+SSE为残差平方和，其中SSE就是Mean Square Error中的误差平方和，拿上面的例子，就是数字59，计算过程为：
+<span class="ka-inline" data-tex="%0ASSE%20%3D%20%2810-12%29%5E2%20%2B%20%2815-14%29%5E2%20%2B%20%2820-22%29%5E2%20%2B%20%2835-30%29%5E2%20%2B%20%2870-65%29%5E2%20%3D%2059%0A"></span>
+然后等到<span class="ka-inline" data-tex="R%5E2"></span>为：
+<span class="ka-inline" data-tex="%0AR%5E2%20%3D%201%20-%20%5Cfrac%7B59%7D%7B2350%7D%20%3D%200.97489362%0A"></span>
+<span class="ka-inline" data-tex="R%5E2"></span>的值越大（即越接近1）说明模型对于数据的解释能力很好，拟合能力很强。</p>
+<h2>两者结合解读模型</h2>
+<p>两者可以结合起来评估模型：</p>
+<ol>
+<li>MSE值高，R^2的值高：说明模型对于数据的解释能力很强，但是精准度不高，可能会造成预测数据的波动。</li>
+<li>MSE值低，R^2的值低：说明模型预测的误差很小，但是对于数据的解释能力很弱，不排除需要更多的数据或者数据本身趋势未体现太明显。</li>
+</ol>
+</div>
+    
+    <div class="art-tags">
+      <a class="tag" href="tags/模型评估.html">模型评估</a>
+    </div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

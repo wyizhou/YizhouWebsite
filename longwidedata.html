@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>长格式和宽格式 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">DataScience · 2025年1月11日</p>
+    <h1 class="art-title">长格式和宽格式</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_longwidedata.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月11日 — Lucas · 4 分钟阅读</p>
+    <div class="prose"><p>长格式和宽格式根据应用场景（如制图、统计和模型输入）的需求不同，转换为合适的数据格式，比如某些模型只能接受宽格式，长格式适合分组统计等。</p>
+<p>长格式指<strong>每一行记录一个实体的一个属性或者测量值</strong>，比如下面的数据，每行记录了张三或者李四的一个科目的结果，即每个人占多行，不同的科目分数在不同行。</p>
+<pre><code>  姓名,科目,成绩
+1,张三,数学,95
+2,张三,语文,89
+3,李四,数学,80
+4,李四,数学,85
+</code></pre>
+<p>宽格式指每一行记录一个实体的所有属性或测量值，比如下面的数据，每行记录了张三或者李四的所有科目的结果，即每个人占一行，所有的科目分数在不同列。</p>
+<pre><code>  姓名,数学,语文
+1,张三,95,89
+2,李四,80,85
+</code></pre>
+<h2>Pandas中的长格式转宽格式</h2>
+<p>Pandas中使用pivot和pivot_table将长格式转换为宽格式，他们的区别在于pivot需要索引和列的组合为唯一，比如张三不能出现两次数学，否则就会报错，但是如果数据没有重复组合，pivot的效率要比pivot_table高。</p>
+<pre><code class="language-python">import pandas as pd
+
+data = {
+    &quot;name&quot;: [&quot;张三&quot;,&quot;张三&quot;, &quot;张三&quot;, &quot;李四&quot;],
+    &quot;catetory&quot;: [&quot;数学&quot;, &quot;语文&quot;, &quot;数学&quot;, &quot;数学&quot;],
+    &quot;value&quot;: [95, 89, 90, 85]
+}
+
+df = pd.DataFrame(data)
+
+df.pivot(index='name', columns='catetory', values='value')
+
+ValueError: Index contains duplicate entries, cannot reshape
+</code></pre>
+<p>pivot_table和pivot的主要区别为对于重复值的处理，pivot_table在遇见重复的index+column的重复数据的时候，通过指定聚合函数（如mean、sum、max等），计算出一个单一的值来填充重塑后的表格。</p>
+<pre><code class="language-python">import pandas as pd
+
+data = {
+    &quot;name&quot;: [&quot;张三&quot;,&quot;张三&quot;, &quot;张三&quot;, &quot;李四&quot;],
+    &quot;catetory&quot;: [&quot;数学&quot;, &quot;语文&quot;, &quot;数学&quot;, &quot;数学&quot;],
+    &quot;value&quot;: [95, 89, 90, 85]
+}
+
+df = pd.DataFrame(data)
+
+df.pivot_table(index='name', columns='catetory', values='value', aggfunc = 'mean')
+
+# 下面的92.5为 (95 + 90) / 2
+
+catetory    数学    语文
+name
+张三        92.5  89.0
+李四        85.0   NaN
+</code></pre>
+<h2>Pandas中的宽格式转长格式</h2>
+<p>宽格式转换长格式，实际上就是将多个列融化为两列（一个变量标识符）和一个值列，在Pandas中常用melt和wide_to_long方法。</p>
+<p>演示长格式的数据情况为：</p>
+<pre><code class="language-python">import pandas as pd
+
+data = {
+    &quot;name&quot;: [&quot;张三&quot;,&quot;张三&quot;, &quot;李四&quot;, &quot;李四&quot;],
+    &quot;catetory&quot;: [&quot;数学&quot;, &quot;语文&quot;, &quot;语文&quot;, &quot;数学&quot;],
+    &quot;value&quot;: [95, 89, 90, 85]
+}
+
+df = pd.DataFrame(data)
+
+df_long = df.pivot_table(index='name', columns='catetory', values='value', aggfunc = 'mean')
+
+&gt;&gt;&gt; df_long.reset_index(inplace=True)
+catetory name    数学    语文
+0          张三  95.0  89.0
+1          李四  85.0  90.0
+
+</code></pre>
+<p>使用melt方法，melt方法常用的参数是id_vars（标识变量）、value_vars(溶化的列)、var_name(溶化后，变量名列的名称)、value_name（溶化后，值列的名称）。</p>
+<pre><code class="language-python">&gt;&gt;&gt; df_long.melt(id_vars=['name'], value_vars=['数学', '语文'], var_name='科目', value_name='分数')
+
+  name  科目    分数
+0   张三  数学  95.0
+1   李四  数学  85.0
+2   张三  语文  89.0
+3   李四  语文  90.0
+</code></pre>
+<p>wide_to_long的方法适用于有特定标识符的列名、并且又非常多的列的情况，具备模式匹配的wide_to_long的方法就比较适合，wide_to_long转换的方式为：</p>
+<pre><code class="language-python">data = {
+    &quot;name&quot;: [&quot;张三&quot;, '李四'],
+    &quot;Y2023_sell&quot;: [95, 85],
+    &quot;Y2024_sell&quot;: [89, 90],
+    &quot;Y2025_sell&quot;: [89, 89]
+}
+
+df_wide = pd.DataFrame(data)
+
+pd.wide_to_long(df_wide, stubnames='Y', sep='', suffix='\\d+_sell', i='name', j='销售年份').reset_index()
+
+  name       销售年份   Y
+0   张三  2023_sell  95
+1   李四  2023_sell  85
+2   张三  2024_sell  89
+3   李四  2024_sell  90
+4   张三  2025_sell  89
+5   李四  2025_sell  89
+</code></pre>
+<p>参数解释：</p>
+<ol>
+<li>stubnames：前缀识别”Y”，表达期望找到以”Y”开头的列名。</li>
+<li>suffix：”\d+_sell”表达是被前缀为stubname+suffix，然后识别到的后缀将会被当做值的列名。</li>
+<li>sep：因为识别的前后之间没有间隔符，所以为空。</li>
+<li>i：为标识变量</li>
+<li>J：为新创建变量名的列名，也就是识别出来的后缀。</li>
+</ol>
+</div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

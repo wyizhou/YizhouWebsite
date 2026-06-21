@@ -1,0 +1,70 @@
+/* ============================================================
+   Manus — Color tokens
+   Brand palette is strictly monochrome: white, gray, black.
+   The "black" (#34322D) is a warm, slightly olive near-black —
+   so the neutral ramp below is warm-toned, never blue-gray.
+   Semantic colors exist for product UI only, used sparingly.
+   ============================================================ */
+
+:root {
+  /* ---- Brand core (official) ---- */
+  --manus-black: #34322D;   /* primary ink + dark surfaces */
+  --manus-gray:  #F8F8F8;   /* light surface / subtle fill */
+  --manus-white: #FFFFFF;
+
+  /* ---- Warm neutral ramp (derived from the brand black) ---- */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FAFAF9;
+  --neutral-100: #F8F8F8;   /* == --manus-gray */
+  --neutral-150: #F1F0EC;
+  --neutral-200: #E8E7E2;
+  --neutral-300: #D9D7D0;
+  --neutral-400: #B9B6AC;
+  --neutral-500: #908D83;
+  --neutral-600: #6F6C63;
+  --neutral-700: #54514A;
+  --neutral-800: #403E38;
+  --neutral-900: #34322D;   /* == --manus-black */
+  --neutral-950: #21201C;
+
+  /* ---- Semantic text ---- */
+  --text-primary:   var(--neutral-900);
+  --text-secondary: var(--neutral-700);
+  --text-muted:     var(--neutral-500);
+  --text-disabled:  var(--neutral-400);
+  --text-inverse:   var(--manus-white);
+  --text-on-accent: var(--manus-white);
+
+  /* ---- Surfaces ---- */
+  --surface-page:    var(--manus-white);
+  --surface-muted:   var(--manus-gray);
+  --surface-sunken:  var(--neutral-150);
+  --surface-card:    var(--manus-white);
+  --surface-inverse: var(--neutral-900);
+  --surface-overlay: rgba(33, 32, 28, 0.55);
+
+  /* ---- Borders ---- */
+  --border-subtle:  var(--neutral-200);
+  --border-default: var(--neutral-300);
+  --border-strong:  var(--neutral-400);
+  --border-inverse: rgba(255, 255, 255, 0.16);
+
+  /* ---- Accent = ink (brand is type/contrast-led, not color-led) ---- */
+  --accent:        var(--neutral-900);
+  --accent-hover:  var(--neutral-800);
+  --accent-active: var(--neutral-950);
+  --accent-soft:   var(--neutral-150);
+
+  /* ---- Semantic (product UI only — used sparingly) ---- */
+  --success:     #3F7B57;
+  --success-bg:  #EDF4EF;
+  --warning:     #9A6B27;
+  --warning-bg:  #F8F1E5;
+  --danger:      #A1453B;
+  --danger-bg:   #F7ECEA;
+  --info:        #3C5A7A;
+  --info-bg:     #ECF0F5;
+
+  /* ---- Focus ring ---- */
+  --focus-ring: rgba(52, 50, 45, 0.35);
+}

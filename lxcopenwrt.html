@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>基于LXC容器的Openwrt搭建 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">Developer · 2022年9月5日</p>
+    <h1 class="art-title">基于LXC容器的Openwrt搭建</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_lxcopenwrt.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2022年9月5日 — Lucas · 8 分钟阅读</p>
+    <div class="prose"><h2>前期工作</h2>
+<p>环境和机器配置：</p>
+<ol>
+<li>机器：5105v4 i226-v版本</li>
+<li>pve： 7.1.2，内核Linux 5.13.19-2-pve</li>
+</ol>
+<p>准备工作：</p>
+<ol>
+<li>将网线连接到pve管理口，如果已安装openwrt，然后关闭原openwrt虚拟机，删除直通的网卡。</li>
+<li>准备一份没有引导的openwrt固件包，可以是img也可以是tar.gz，但一定是没有引导的包，可以看文件名中包含rootfs字符，比如openwrt-x86-64-generic-ext4-rootfs.img或openwrt-21.02.0-x86-64-rootfs.tar.gz（前者是我自己编译的，重点在于rootfs）。</li>
+</ol>
+<h2>PVE直通配置</h2>
+<p>连接到PVE，输入命令：</p>
+<pre><code>nano /etc/default/grub
+</code></pre>
+<p>找到下面这一行：</p>
+<pre><code>GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet&quot;
+</code></pre>
+<p>然后添加<code>intel_iommu=on</code>，这是英特尔的直通配置，AMD需要自行查找配置命令：</p>
+<pre><code>GRUB_CMDLINE_LINUX_DEFAULT=&quot;quiet intel_iommu=on&quot;
+</code></pre>
+<p>然后更新引导：</p>
+<pre><code>update-grub
+</code></pre>
+<p>修改nano /etc/modules内核模块文件，添加直通的驱动，让系统启动的时候载入这些驱动：</p>
+<pre><code>vfio
+vfio_iommu_type1
+vfio_pci
+vfio_virqfd
+</code></pre>
+<p>执行命令来更新内核：</p>
+<pre><code>update-initramfs -u -k all.
+</code></pre>
+<h2>创建基础环境文件包</h2>
+<h3>tar.gz格式</h3>
+<p>如果包后缀为tar.gz，则通过scp直接上传至pve，以下<code>[]</code>内的字符根据自己情况进行替换（包括<code>[和]</code>符号），然后跳至下一章节：</p>
+<pre><code>scp [固件路径.tar.gz] root@[pveIP地址]:/var/lib/vz/template/cache
+</code></pre>
+<h3>img格式</h3>
+<p>上传固件：</p>
+<pre><code>scp [固件路径.img] root@[pveIP地址]:/root
+</code></pre>
+<p>这里需要注意，如果你的固件包是带squashfs字符，比如openwrt-x86-64-generic-squashfs-rootfs.img，你需要按照下面的方式进行解压。 安装解压包：</p>
+<pre><code>apt install squashfs-tools
+</code></pre>
+<p>解压镜像文件：</p>
+<pre><code>unsquashfs [固件路径.img]
+</code></pre>
+<p>解压完成后你在同级目录下会得到squashfs-root文件夹，然后进入该文件夹，跳至3步骤。 如果你是不带squashfs字符，比如openwrt-x86-64-generic-ext4-rootfs.img，则需要通过挂载镜像，得到内部文件，首先创建一个挂载点（下面操作在root目录中进行）：</p>
+<pre><code>mkdir op
+</code></pre>
+<p>然后挂载镜像：</p>
+<pre><code>mount -t ext4 -o loop [固件路径.img] /root/op
+</code></pre>
+<p>然后进入/root/op，跳至3步骤（完成后，通过使用umount /root/op进行卸载镜像）。 打包为pve的CT模板包： 进入上述2步骤中得到的文件夹中，然后使用下列命令进行打包，得到的文件下文称为op-ct模版：</p>
+<pre><code>tar zcf /var/lib/vz/template/cache/[固件名称].tar.gz ./*
+</code></pre>
+<h2>创建容器</h2>
+<p>准备工作做完后，就开始创建lxc容器，通过下列命令进行创建：</p>
+<pre><code>pct create 110 local:vztmpl/openwrt-x86-64-generic-ext4-rootfs.tar.gz --rootfs local-lvm:2 --ostype unmanaged --hostname openwrt-ct --arch amd64 --cores 2 --memory 1024 --swap 0 -net0 bridge=vmbr0,name=eth0
+</code></pre>
+<p>这里详细说明一下每个参数的意思，使用的时候需要根据自己的情况进行更改：</p>
+<pre><code>pct create：容器创建命令
+
+110：容器ID，可根据自己情况设定
+
+local:vztmpl/openwrt-x86-64-generic-ext4-rootfs.tar.gz： 为第三步骤所得到的固件包名称
+
+--rootfs：模版为rootfs文件
+
+local-lvm:2 ：后面的数字代表分配的磁盘大小，比如我这里设置的为2，即为即将创建的容器分配2G的大小
+
+--ostype unmanaged：操作系统类型，这里没有填写指定的操作系统（不会影响）
+
+--hostname openwrt-ct：主机名，也就是虚拟机名称
+
+--arch amd64：设置为64位
+
+--cores 2：分配给容器的核心数（我不知道这里是不是和docker一样，为最大限制）
+
+--memory 1024：分配给容器最大的内存数量
+
+--swap 0：交换分区设置为0
+
+-net0 bridge=vmbr0,name=eth0：网卡，这里一定要设置，不然你的op没有办法连接到pve的虚拟交换机。
+</code></pre>
+<p>按照上述命令执行完成后，应该会得到如下的内容：</p>
+<pre><code>root@pve:/var/lib/vz/template/cache# pct create 110 local:vztmpl/openwrt-x86-64-generic-ext4-rootfs.tar.gz --rootfs local-lvm:2 --ostype unmanaged --hostname openwrt-ct --arch amd64 --cores 2 --memory 1024 --swap 0 -net0 bridge=vmbr0,name=eth0
+  Logical volume &quot;vm-110-disk-0&quot; created.
+Creating filesystem with 524288 4k blocks and 131072 inodes
+Filesystem UUID: 15d6753a-ceb2-45d3-9dca-903f97f0f197
+Superblock backups stored on blocks:
+    32768, 98304, 163840, 229376, 294912
+extracting archive '/var/lib/vz/template/cache/openwrt-x86-64-generic-ext4-rootfs.tar.gz'
+Total bytes read: 143063040 (137MiB, 86MiB/s)
+</code></pre>
+<h2>网卡直通</h2>
+<p>编辑lxc容器的配置文件，进行网卡直通：</p>
+<pre><code>vim /etc/pve/lxc/[容器ID].conf
+</code></pre>
+<p>在最下面添加以下内容：</p>
+<pre><code># openwrt.common.conf是PVE自带的openwrt配置文件示例，内含一些基本设置
+lxc.include: /usr/share/lxc/config/openwrt.common.conf
+# /dev/ppp  pppoe拨号等功能需要用到
+lxc.cgroup.devices.allow: c 108:0 rwm
+# 钩子脚本，用于添加 /dev/ppp等设备
+hookscript: local:snippets/hookscript.pl
+# 这里是网卡直通重要的部分。
+lxc.net.1.type: phys
+lxc.net.1.link: enp3s0
+lxc.net.1.flags: up
+lxc.net.2.type: phys
+lxc.net.2.link: enp4s0
+lxc.net.2.flags: up
+lxc.net.3.type: phys
+lxc.net.3.link: enp5s0
+lxc.net.3.flags: up
+</code></pre>
+<p>需要注意，网卡直通部分里面的网卡名字，需要根据pve控制面板选择【pve】-【系统】-【网络】中查看，其中一定避免管理口，我这里是enp2s0为管理口，所以没有直通，而是在启动容器的时候，作为桥接接进来了。我的软路由为5105四口，所以这里排除了管理口，我直通了2-4网口。 除此之外，lxc.cgroup.devices.allow: c 108:0 rwm为ppp字符设备的主次设备编号，其中108为ppp设备主编号，0为设备次编号，获取这个编号可以通过ls -al /dev/ppp获取，大致返回如下的内容。</p>
+<pre><code>root@pve:~# ls -al /dev/ppp
+crw------- 1 root root 108, 0 Sep  9 21:07 /dev/ppp
+</code></pre>
+<p>创建pve容器启动时的钩子脚本，用于配置ppp设备的添加等。</p>
+<pre><code> mkdir /var/lib/vz/snippets
+ cp /usr/share/pve-docs/examples/guest-example-hookscript.pl /var/lib/vz/snippets/hookscript.pl
+ vim /var/lib/vz/snippets/hookscript.pl
+</code></pre>
+<p>然后修改内容：</p>
+<pre><code> 在第36行可以找到以下内容
+        # Second phase 'post-start' will be executed after the guest
+        # successfully started.
+
+        print &quot;$vmid started successfully.n&quot;;
+
+修改为
+        # Second phase 'post-start' will be executed after the guest
+        # successfully started.
+        system(&quot;lxc-device add -n $vmid /dev/ppp&quot;);
+        system(&quot;lxc-device add -n $vmid /dev/net/tun&quot;);
+        print &quot;$vmid started successfully.n&quot;;
+</code></pre>
+<h2>设置防火墙</h2>
+<p>在pve管理界面，选择创建的容器，然后切换至防火墙页面，点击添加，然后添加两次，每次只需要改动方向in和out和勾选启用。按照下面的教程中，设置端口好像报错，但不设置设备接入后又无法联网，但这样添加后，即可联网。 ## 重启
+重启整个pve，如果不重启直接启动容器，这个网卡会提示找不到，具体原因暂不知道。重启后，即可启动容器，按照正常的openwrt配置即可。 ## 其他
+这里配置openwrt的时候需要注意，因为网卡是直通的，所以网卡名可能和虚拟机不一样，虚拟机中是eth0-3，而在容器里面，除了指定的eth0（管理口，也是网口1），剩余的网口名称为enp3s0、enp4s0、enp5s0，也就是对应的2、3、4口（我的环境下），所以根据自身情况选择对应的网口分配wan和lan口进行。 在设置完wan口和防火墙后，openwrt拨号设置后，你需要重启pve，才能生效。我猜测这是因为拨号配置是挂载的pve的，所以pve将配置文件载入到内存中，即使重启容器也还是从pve内存中读，应该有其他方法在pve中重载入配置文件，但目前我没有找到。 ## 参考</p>
+<ol>
+<li>https://www.right.com.cn/forum/thread-8218119-1-1.html</li>
+<li>https://blog.csdn.net/kangzeru/article/details/115373587</li>
+<li>https://4xu.net/posts/koolshare-2.html/</li>
+<li>https://pvecli.xuan2host.com/lxc-network-bypass/</li>
+<li>https://39.108.190.212/archives/42.html</li>
+</ol>
+</div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

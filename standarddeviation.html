@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>标准差 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">Math · 2025年1月4日</p>
+    <h1 class="art-title">标准差</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_standarddeviation.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月4日 — Lucas · 4 分钟阅读</p>
+    <div class="prose"><p>标准差（σ）是用来衡量一组数据“分散程度”的指标，标准差越大，说明数据之间的差距越大，也就是离平均值越大。标准差越小，说明数据相对比较“集中”。</p>
+<p>标准差也可以看见数据内部是否比较稳定不分散，典型的问题是人均收入，通过标准差可以查看数据内部是否有较大分散导致的不合理（被平均）。</p>
+<p>比如给定5个人收入数据，如果只是看平均值，那么每个人的人均收入在10400元，对于A、B、C是被平均的。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>人员</th>
+<th>薪酬</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>2000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>3000</td>
+</tr>
+<tr>
+<td>C</td>
+<td>7000</td>
+</tr>
+<tr>
+<td>D</td>
+<td>15000</td>
+</tr>
+<tr>
+<td>E</td>
+<td>25000</td>
+</tr>
+</tbody>
+</table></div>
+<h2>计算步骤</h2>
+<p>通过标准差的计算，可以通过均数和标准差两个值来观察数据是否合理，标准差步骤按照如下阶段分段进行。</p>
+<h3>1. 计算数据组的平均值（μ）</h3>
+<p>为什么要算平均值，平均值就像“整体水平”的代表，用它来衡量每个人的收入是比平均低还是比平均高，所以这个步骤计算出来，为后续衡量差距做准备。
+<span class="ka-inline" data-tex="%0A%5Cmu%20%3D%20%282000%20%2B%203000%20%2B%207000%20%2B%2015000%20%2B%2025000%29%20%2F%205%E2%80%89%3D%E2%80%8910%2C400%0A"></span></p>
+<h3>2. 计算数值与平均数差值</h3>
+<p>计算数值与平均数差值这个步骤的目的是计算到底哪些是低于还是高于平均值的，正数是高于，负数是低于。</p>
+<div class="ka-block" data-tex="%0A2000%20-%2010400%20%E2%80%89%3D%E2%80%89-8%2C400%20%5Cnewline%0A3000%20-%2010400%20%E2%80%89%3D%E2%80%89-7%2C400%20%5Cnewline%0A7000%20-%2010400%20%E2%80%89%3D%E2%80%89-3%2C400%20%5Cnewline%0A15000%20-%2010400%20%E2%80%89%3D%E2%80%894%2C600%20%5Cnewline%0A25000%20-%2010400%20%E2%80%89%3D%E2%80%8914%2C600%0A"></div>
+<h3>3. 计算差数的平方</h3>
+<p>由于计算差值后，会产生正数和负数，会导致相加的时候导致正负抵消，同时差值越大，平方后也就越大，能更好的凸显离均值很远的“极端”数据。</p>
+<div class="ka-block" data-tex="%0A%28-8400%29%5E2%20%E2%80%89%3D%E2%80%8970%2C560%2C000%20%5Cnewline%0A%28-7400%29%5E2%20%E2%80%89%3D%E2%80%8954%2C760%2C000%20%20%5Cnewline%0A%28-3400%29%5E2%20%E2%80%89%3D%E2%80%8911%2C560%2C000%20%20%5Cnewline%0A%284600%29%5E2%20%E2%80%89%3D%E2%80%8921%2C160%2C000%20%20%5Cnewline%0A%2814600%29%5E2%20%E2%80%89%3D%E2%80%89213%2C160%2C000%0A"></div>
+<h3>4. 求平方差的平均值（方差）</h3>
+<p>这里做的意义是现在得到了每个数值离平均数差值后，然后通平方解决了正负抵消和凸显偏差大的点后，此时计算这些平方差的平均值，就能够得到一个代表“整体分散”的指标，就需要把这些“差值平方”汇总成一个均值，也就得到了<strong>方差。</strong></p>
+<div class="ka-block" data-tex="%0A%EF%BC%8870560000%20%2B%2054760000%20%2B%2011560000%20%2B%2021160000%20%2B%20213160000%EF%BC%89%20%2F%205%20%E2%80%89%3D%E2%80%8974%2C240%2C000%0A"></div>
+<p>当然如果是计算样本方差，则需要使用n-1作为除数，这是因为这样得到的方差会系统性地低估真正的方差，这n-1则可以让这个估计量在数学意义上变得“期望值等于真实方差”，也就是统计里面的“无偏”。</p>
+<p>比如期望值假设你想测量“全校学生身高”这个总体，但你只抽了 5 个同学来测量作为样本，样本中的平均值不一定等于真实的全校平均值(有时差一点)，如果你直接用这 5 个同学的均值来计算方差并除以 5，你往往会得到一个比真正的“全校方差”更小的值。因为在只抽到的这 5 个人内部，他们比较容易“彼此相似”些——或者说，你用“样本均值”来计算差，已经把样本内部的某些变动抹平了，所以，用 (n-1) = 4 来做分母，略微增大了样本方差，使得我们对“全体学生方差”的估计更合理、更准确。</p>
+<h3>5. 方差开平方，得到标准差</h3>
+<p>这个步骤的意义是将第3步的平方还原，主要是因为第三步计算后，相当于是收入与均数差值的平方，和原始数据的收入采用的单位是不一样的，所以这一步骤也是将平方还原，才能拿来理解。
+<span class="ka-inline" data-tex="%0A%5Csqrt%7B74240000%7D%20%E2%80%89%3D%E2%80%898%2C616.264%0A"></span></p>
+<h2>解读</h2>
+<p>标准差给出的值并不代表所有的人离平均值10400差8616左右，标准差是一个概括性指标，越大说明整体差距越大，越小说明大多数人比比较接近平均收，比如在大部分情况下，没有太多数据的，而大概可能只知道人均、人数以及标准差，那么这个8616和平均数10400基本上是一个数量级的，说明这个整体空间或者样本空间内部的数据非常分散，也就是人均收入非常离散。</p>
+</div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

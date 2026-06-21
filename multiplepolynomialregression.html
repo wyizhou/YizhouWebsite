@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>多次多项式回归 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">Math · 2025年1月11日</p>
+    <h1 class="art-title">多次多项式回归</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_multiplepolynomialregression.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月11日 — Lucas · 7 分钟阅读</p>
+    <div class="prose"><p>线性回归的核心是描述直线关系，适用于变量间的简单线性关系，而多次多项式回归则赋予模型描述非线性的回归模型（比如曲线以及更复杂的曲线），它本质上是在线性回归基础上扩展的，增加模型的灵活性，更好的拟合非线性的数据趋势，多次多项式根据需要拟合的数据趋势要求不同，可以进行包含一次、两次、三次等多项式的回归，而每次增加次项，则会增加线条的波动能力。</p>
+<h2>多项式回归</h2>
+<p><strong>一次多项式</strong>（线性回归）</p>
+<ol>
+<li>作用：a0，决定了线条的“斜率”，描述x增加时，y的线性变化。</li>
+<li>特性：斜率是均匀的，整个线条是直的。</li>
+<li>适用场景：适合于简单的线性增长或者减少。</li>
+</ol>
+<p><strong>二次多项式</strong></p>
+<ol>
+<li>作用：a1x决定了线条是否“弯曲”，即呈现出正U(a2 &gt; 0)或者倒U(a2 &lt; 0)的形状</li>
+<li>特性：解释数据中整体的加速或减速的趋势，比如汽车加速（a2 &gt; 0 ），速度逐渐变快。</li>
+<li>适用场景：适用于简单非线性趋势。</li>
+</ol>
+<p><strong>三次及以上的多项式</strong></p>
+<ol>
+<li>作用：a2x^2决定了线条的“波动”能力，描述线条的多个拐点。</li>
+<li>特性：增加了对于细节的捕捉能力，允许在数据中不同区域出现不同趋势</li>
+<li>适用场景：复杂的非线性趋势。</li>
+</ol>
+<p>在使用多项式回归的时候，需要根据数据的特性，优先选择低阶多项式，如果数据趋势较为负责，可以逐步增加项式，但需要注意的是过高的项次会导致曲线过渡的贴合每个数据，导致模型预测的时候无法泛化到新数据，即过拟合。</p>
+<p>多次多项式公式为：
+<span class="ka-inline" data-tex="%0Ay%20%3D%20a_0%20%2B%20a_1x%20%2B%20a_2x%5E2%20%2B%20a_3x%5E3%20%2B%20%5Cdots%20%2B%20a_nx%5En%0A"></span>
+<strong>公式的每部分含义：</strong></p>
+<ol>
+<li>y：目标变量（预测值）。</li>
+<li>x：自变量（输入值）。</li>
+<li><span class="ka-inline" data-tex="a_0%2C"></span> <span class="ka-inline" data-tex="a_1"></span>, <span class="ka-inline" data-tex="a_2"></span>, …：系数（模型需要学习的权重）。</li>
+<li><span class="ka-inline" data-tex="x%5E2%2C"></span> <span class="ka-inline" data-tex="x%5E3"></span> …, <span class="ka-inline" data-tex="x%5En"></span>：自变量的高次项，用于拟合非线性数据。</li>
+</ol>
+<p>下面通过一个外卖的例子来说明一次多项式、二次多项式以及三次多项式的不同之处：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>距离（公里,自变量x）</th>
+<th>配送时间（分钟，因变量y）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>10</td>
+</tr>
+<tr>
+<td>2</td>
+<td>15</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+</tr>
+<tr>
+<td>4</td>
+<td>35</td>
+</tr>
+<tr>
+<td>5</td>
+<td>70</td>
+</tr>
+</tbody>
+</table></div>
+<p>观测数据方面，可以明显看见数据是非线性增长，即距离越远，配送时间越长，所以使用线性回归（即一次多项式）来拟合数据，会出现部分特征无法拟合，下面用不同的多项式来拟合数据。</p>
+<h3>一次多项式回归</h3>
+<p>一次多项式回归，即线性回归，公式为：
+<span class="ka-inline" data-tex="%0Ay%20%3D%20a%20%2A%20x%20%2B%20b%0A"></span>
+结合数据做简单的平均变化法可以得斜率（系数）a，公式：
+<span class="ka-inline" data-tex="%0Aa%20%3D%20%2870%20-%2010%29%20%2F%20%285%20-%201%29%20%3D%2015%0A"></span>
+再算出截率b：
+<span class="ka-inline" data-tex="%0A10%20%3D%2015%20%2A%201%20%2B%20a1%20%5Cnewline%0A%E7%AD%89%E4%BA%8E%20%5Cnewline%0Aa1%20%3D%20-5%0A"></span>
+最终预测公式为：
+<span class="ka-inline" data-tex="%0Ay%20%3D%2015%20%2A%20x%20%2B%20%28-5%29%0A"></span>
+当距离为3公里的时候，预测为40分钟。</p>
+<h3>二次多项式回归</h3>
+<p>二次多项式回归是考虑了整体加速和加速的趋势，就拿当前的例子来看，因为明显存在当距离越长，时间越久的加速情况，二次多项式的公式如下：</p>
+<div class="ka-block" data-tex="%0Ay%20%3D%20a_0%20%2B%20a_1x%20%2B%20a_2x%5E2%0A"></div>
+<p>但是因为二次、三次手动计算较为繁琐，不能像一次多项式这样，但可以将其公式转换为矩阵计算，即：</p>
+<div class="ka-block" data-tex="%0AX%20%5Ccdot%20%5Cbeta%20%3D%20Y%0A"></div>
+<p>其中X为：</p>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%201%20%26%201%5E2%20%5Cnewline%0A1%20%26%202%20%26%202%5E2%20%5Cnewline%0A1%20%26%203%20%26%203%5E2%20%5Cnewline%0A1%20%26%204%20%26%204%5E2%20%5Cnewline%0A1%20%26%205%20%26%205%5E2%20%5Cnewline%0A%5Cend%7Bbmatrix%7D%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%201%20%26%201%20%5Cnewline%0A1%20%26%202%20%26%204%20%5Cnewline%0A1%20%26%203%20%26%209%20%5Cnewline%0A1%20%26%204%20%26%2016%20%5Cnewline%0A1%20%26%205%20%26%2035%20%5Cnewline%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>其中beta为，也就是包含要求解的系数：
+<span class="ka-inline" data-tex="%0A%5Cbeta%20%3D%0A%5Cbegin%7Bbmatrix%7D%0Aa_0%20%5Cnewline%0Aa_1%20%5Cnewline%0Aa_2%0A%5Cend%7Bbmatrix%7D%0A"></span>
+其中Y为，也就是包含已知实际值的结果：
+<span class="ka-inline" data-tex="%0AY%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A10%20%5Cnewline%0A15%20%5Cnewline%0A20%20%5Cnewline%0A35%20%5Cnewline%0A70%0A%5Cend%7Bbmatrix%7D%0A"></span>
+其中beta的计算方式可以根据数据的特征、情况以及业务背景等选择合适的系数算法，这里采用的最小二乘法来计算相关的系数（上面一次多项式采用的是平均变化法），公式为：
+<span class="ka-inline" data-tex="%0A%5Cbeta%20%3D%20%28X%5ETX%29%5E%7B-1%7D%20%5Ccdot%20X%5E%7BT%7DY%0A"></span></p>
+<p>其中X^T为X矩阵的转置，即行转列，而矩阵^-1则代表的是矩阵逆，X^T*Y代表用矩阵的转置乘以矩阵Y，先计算前面的一部分：</p>
+<div class="ka-block" data-tex="%0AX%5ET%20%5Ccdot%20X%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%201%20%26%201%20%26%201%20%26%201%20%5Cnewline%0A1%20%26%202%20%26%203%20%26%204%20%26%205%20%5Cnewline%0A1%20%26%204%20%26%209%20%26%2016%20%26%2035%20%5Cnewline%0A%5Cend%7Bbmatrix%7D%20%5Ccdot%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%201%20%26%201%20%5Cnewline%0A1%20%26%202%20%26%204%20%5Cnewline%0A1%20%26%203%20%26%209%20%5Cnewline%0A1%20%26%204%20%26%2016%20%5Cnewline%0A1%20%26%205%20%26%2035%20%5Cnewline%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>计算其矩阵逆结果为：
+<span class="ka-inline" data-tex="%0A%28X%5ET%20%5Ccdot%20X%29%5E%7B-1%7D%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A2.38%20%26%20-1.23%20%26%200.11%20%5Cnewline%0A-1.23%20%26%200.78%20%26%20-0.08%20%5Cnewline%0A0.11%20%26%20-0.08%20%26%200.01%0A%5Cend%7Bbmatrix%7D%0A"></span>
+然后再计算后面的一部分：
+<span class="ka-inline" data-tex="%0AX%5E%7BT%7D%20%5Ccdot%20Y%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A150%20%5Cnewline%0A590%20%5Cnewline%0A3260%0A%5Cend%7Bbmatrix%7D%0A"></span>
+最后得到其beta为如下，其中a0系数为10.23，a1为-2.17，a2为2.02：
+<span class="ka-inline" data-tex="%0A%5Cbeta%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A10.23%20%5Cnewline%0A-2.17%20%5Cnewline%0A2.02%0A%5Cend%7Bbmatrix%7D%0A"></span>
+然后就可以带入公式进行预测：
+<span class="ka-inline" data-tex="%0Ay%20%3D%2010.23%20%2B%20%28-2.17%29%20%2A%20x2%20%2B%202.02%20%2A%20x%5E2%0A"></span>
+然后就可以使用上述的公式来预测3公里配送的时间，这次使用了二次多项式进行拟合数据，预测的数据也比较准确：
+<span class="ka-inline" data-tex="%0A10.23%20%2B%20%28-2.17%29%20%2A%203%20%2B%202.02%20%2A%209%20%E2%80%89%3D%E2%80%8921.9%0A"></span></p>
+<h3>三次多项式回归</h3>
+<p>三次多项式考虑了更多曲线波动的能力，但计算过程依旧和二次多项式是一致的吗，三次多项式的公式为：
+<span class="ka-inline" data-tex="%0Ay%20%3D%20a_0%20%2B%20a_1x%20%2B%20a_2x%5E2%20%2B%20a_3x%5E3%0A"></span>
+将公式转换为矩阵计算为：
+<span class="ka-inline" data-tex="%0AX%20%5Ccdot%20%5Cbeta%20%3D%20Y%0A"></span>
+将每个矩阵拆开来看为：</p>
+<div class="ka-block" data-tex="%0AY%20%3D%0A%5Cbegin%7Bbmatrix%7D%0Ay_1%20%5Cnewline%0Ay_2%20%5Cnewline%0Ay_3%20%5Cnewline%0Ay_4%20%5Cnewline%0Ay_5%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<div class="ka-block" data-tex="%0AX%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%20x_1%20%26%20x_1%5E2%20%26%20x_1%5E3%20%5Cnewline%0A1%20%26%20x_2%20%26%20x_2%5E2%20%26%20x_2%5E3%20%5Cnewline%0A1%20%26%20x_3%20%26%20x_3%5E2%20%26%20x_3%5E3%20%5Cnewline%0A1%20%26%20x_4%20%26%20x_4%5E2%20%26%20x_4%5E3%20%5Cnewline%0A1%20%26%20x_5%20%26%20x_5%5E2%20%26%20x_5%5E3%20%5Cnewline%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<div class="ka-block" data-tex="%0A%5Cbeta%20%3D%0A%5Cbegin%7Bbmatrix%7D%0Aa_0%20%5Cnewline%0Aa_1%20%5Cnewline%0Aa_2%20%5Cnewline%0Aa_3%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>按照最小二乘法的方式计算beta得到数据：
+<span class="ka-inline" data-tex="%0A%5Cbeta%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A11.62%20%5Cnewline%0A-2.68%20%5Cnewline%0A1.49%20%5Cnewline%0A0.15%0A%5Cend%7Bbmatrix%7D%0A"></span>
+最后得到预测模型：
+<span class="ka-inline" data-tex="%0Ay%20%3D%2011.62%20%2B%20-2.68%20%5Ccdot%20x%20%2B%201.49%20%5Ccdot%20x%5E2%20%2B%200.15%20%5Ccdot%20x%5E3%0A"></span>
+预测3公里配送时间为21.04分钟。</p>
+<h2>多维多项式回归</h2>
+<p>多维多项式回归是基于多项式回归的扩展，用于多个自变量对于一个因变量的关系建模，虽然多维复杂度更高，但本质原理是类似的，下面是一个二次二维多项式公式为：
+<span class="ka-inline" data-tex="%0Ay%20%3D%20a_0%20%2B%20a_1x_1%20%2B%20a_2x_2%20%2B%20a_3x%5E2_1%20%2B%20a_4x%5E2_1%20%2B%20a_5x_1x_2%0A"></span>
+<strong>含义：</strong></p>
+<ol>
+<li><strong>常数项</strong> a_0**：** 表示当所有自变量为 0 时的 y 值（基础影响）。</li>
+<li><strong>一次项</strong> a_1x_1, a_2x_2**：** 表示每个自变量线性变化对 y 的直接影响。</li>
+<li><strong>二次项</strong> a_3x_1^2, a_4x_2^2**：** 表示每个自变量的加速或减速趋势。</li>
+<li><strong>交互项</strong> a_5x_1x_2**：** 表示两个变量之间的交互效应，即 x_1 和 x_2 如何共同影响 y。</li>
+</ol>
+<p>其计算方式同样是差不多的，都是通过转换矩阵，然后通过计算beta来得到所有的系数：
+<span class="ka-inline" data-tex="%0AX%20%5Ccdot%20%5Cbeta%20%3D%20Y%0A"></span></p>
+</div>
+    
+    <div class="art-tags">
+      <a class="tag" href="tags/Linear Regression.html">Linear Regression</a>
+    </div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>

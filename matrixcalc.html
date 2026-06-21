@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>矩阵计算 · Lucas&#39;s Blog</title>
+  
+  <link rel="icon" type="image/svg+xml" href="assets/lucas-glyph.svg">
+  <link rel="stylesheet" href="tokens/fonts.css">
+  <link rel="stylesheet" href="tokens/colors.css">
+  <link rel="stylesheet" href="tokens/typography.css">
+  <link rel="stylesheet" href="tokens/spacing.css">
+  <link rel="stylesheet" href="tokens/base.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+  <link rel="stylesheet" href="site.css">
+  <link rel="alternate" type="application/rss+xml" title="Lucas&#39;s Blog" href="feed.xml">
+  
+</head>
+<body>
+  <div class="pub">
+    <nav class="pub-nav">
+      <a class="pub-brand" href="index.html">
+        <img src="assets/lucas-glyph.svg" alt="">
+        <span class="name">Lucas&#39;s Blog</span>
+      </a>
+      <div class="pub-nav-links">
+        <a href="index.html" >文章</a>
+        <a href="archive.html" >归档</a>
+        
+        <a href="about.html" >关于</a>
+        
+      </div>
+    </nav>
+
+    
+<article class="art-page">
+  <a class="back-link" href="index.html">← 返回全部文章</a>
+  <div class="art-head">
+    <p class="art-eyebrow">Math · 2025年1月12日</p>
+    <h1 class="art-title">矩阵计算</h1>
+  </div>
+  
+  
+  <div class="art-cover">
+    <img src="/media/cover_matrixcalc.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+  </div>
+  
+  <div class="art-inner">
+    <p class="art-byline">2025年1月12日 — Lucas · 6 分钟阅读</p>
+    <div class="prose"><p>矩阵计算本质是来源于线性代数的定义，其计算方式是通过行与列的逐项匹配、相乘并求和来生成一个新的矩阵，同时矩阵A的每一行代表一个观测点或者样本，每一列代表每个观测点或样本的不同特征。</p>
+<p>矩阵的计算是基于矩阵的形状（维度）进行的，比如矩阵A为m行n列，矩阵B为p行q列，那么只要n = p，则满足矩阵计算的规则，所以<strong>矩阵的计算必须要满足被乘矩阵A的列数 = 乘数矩阵B的行数才能进行矩阵计算，同时输出的矩阵的形状也是为m行*q列，即行数来自于左侧矩阵A的行，列数来自于右侧矩阵B的列数。</strong></p>
+<p>举例，如下两个矩阵，矩阵A为顾客购买水果的数据，对应一个2*2的矩阵：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>购买苹果数量</th>
+<th>购买香蕉数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>顾客1</td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>顾客2</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>矩阵B为水果的单价，对应为一个2*1的列向量：</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>单价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>苹果</td>
+<td>2</td>
+</tr>
+<tr>
+<td>香蕉</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<p>上述的两个矩阵满组矩阵计算的需求，即A的列数 = B的行数，然后结果为[2,1]的矩阵。</p>
+<p>矩阵计算，矩阵乘法的规则是<strong>行乘列并逐项求和</strong>：
+<span class="ka-inline" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%203%20%5Cnewline%0A2%20%26%201%0A%5Cend%7Bbmatrix%7D%0A%5Ccdot%0A%5Cbegin%7Bbmatrix%7D%0A2%20%5Cnewline%0A3%0A%5Cend%7Bbmatrix%7D%0A"></span></p>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%5Ccdot%202%20%2B%203%20%5Ccdot%203%20%5Cnewline%0A2%20%5Ccdot%202%20%2B%201%20%5Ccdot%203%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A11%20%5Cnewline%0A7%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>上面采用矩阵乘法的方式同样可以使用普通的手动计算：</p>
+<div class="ka-block" data-tex="%0A%E9%A1%BE%E5%AE%A21%E8%B4%AD%E4%B9%B0%E9%87%91%E9%A2%9D%20%3D%201%20%2A%202%20%2B%203%20%2A%203%20%3D%2011%20%5Cnewline%0A%E9%A1%BE%E5%AE%A22%E8%B4%AD%E4%B9%B0%E9%87%91%E9%A2%9D%20%3D%202%20%2A%202%20%2B%201%20%2A%203%20%3D%207%0A"></div>
+<h2>优势</h2>
+<p>矩阵计算还是手动计算，本质上都是执行相同的数学运算，如果只是手动计算，那么矩阵计算有两个优点：</p>
+<ol>
+<li>描述性强：即用矩阵很简单的可以描述需要做的运算，手动计算每行都需要带入公式，计算量太大了后就非常麻烦。</li>
+<li>扩展性强：如果要添加数据，只需要再添加一行即可，如果要添加特征只需要添加一列即可。</li>
+</ol>
+<p>如果是计算机计算，则矩阵计算除了上述的两个优点，还有一个非常大的优势是<strong>利用CPU或GPU并行计算</strong>，矩阵计算是一个高度依赖于底层库的计算，很多科学工具的底层库通过对矩阵计算进行优化，从而能达到将矩阵计算利用CPU或GPU进行快速的并行计算。</p>
+<p>这是因为行与列的匹配是天然的并行任何，这是因为每一行的计算是可以完全独立计算的，比如上面的例子来说，可以拆分为两个不同的并行计算任务：
+<span class="ka-inline" data-tex="%0ATask1%3A%201%20%5Ccdot%202%20%2B%203%20%5Ccdot%203%20%5Cnewline%0ATask2%3A%202%20%5Ccdot%202%20%2B%201%20%5Ccdot%203%0A"></span></p>
+<h2>矩阵逆</h2>
+<p>在矩阵计算中，并没有除法的概念，所以就用矩阵逆的方式来代替除法，矩阵逆的核心公式记为如下，其中第一个数学符号为A矩阵，第二个数学符号A矩阵逆，第三个数学符号为单位矩阵：
+<span class="ka-inline" data-tex="%0AA%20%5Ccdot%20A%5E%7B-1%7D%20%3D%20I%0A"></span></p>
+<p><strong>单位矩阵</strong>是一个特殊矩阵，内部是一个对角线是1，其余位置为0的一个特殊矩阵，比如下面2X2的单位矩阵：
+<span class="ka-inline" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%200%20%5Cnewline%0A0%20%26%201%0A%5Cend%7Bbmatrix%7D%0A"></span>
+再比如下面3X3的单位矩阵表示为：
+<span class="ka-inline" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%200%20%26%200%20%5Cnewline%0A0%20%26%201%20%26%200%20%5Cnewline%0A0%20%26%200%20%26%201%0A%5Cend%7Bbmatrix%7D%0A"></span>
+单位矩阵类似于数字中的1，在矩阵运算中是一个“中性元素”，所以矩阵乘以单位矩阵是不会改变矩阵本身的：
+<span class="ka-inline" data-tex="%0A1%20%5Ccdot%20x%20%20%3D%20x%20%5Cnewline%0A%E7%B1%BB%E4%BC%BC%E4%BA%8E%E7%9F%A9%E9%98%B5%E4%B8%AD%E7%9A%84%20%5Cnewline%0AA%20%5Ccdot%20I%20%3D%20A%0A"></span>
+而矩阵逆则类似于数字中的倒数，类似如下：
+<span class="ka-inline" data-tex="%0A2%20%5Ccdot%20%5Cfrac%7B1%7D%7B2%7D%20%20%3D%201%20%5Cnewline%0A%E7%B1%BB%E4%BC%BC%E4%BA%8E%E7%9F%A9%E9%98%B5%E4%B8%AD%E7%9A%84%20%5Cnewline%0AA%20%2A%20A%5E%7B-1%7D%20%3D%20I%0A"></span>
+那么矩阵逆有什么作用？矩阵逆可以用来解方程，比如矩阵计算，如果矩阵A和B已知
+<span class="ka-inline" data-tex="%0AX%20%2A%20A%20%3D%20B%0A"></span>
+那么解矩阵X则等式为：
+<span class="ka-inline" data-tex="%0AX%20%3D%20B%20%2A%20A%E9%80%86%0A"></span>
+这里的是用B * A逆，是因为矩阵没有除法，所以A逆相当于数字倒数，利用乘法达到除法的效果，将上面的换成普通的数据方程：
+<span class="ka-inline" data-tex="%0Ax%20%2A%20a%20%3D%20b%20%5Cnewline%0Ax%20%3D%20b%20%2F%20a%0A"></span>
+计算矩阵逆，需要多个步骤，其计算的公式为：
+<span class="ka-inline" data-tex="%0AA%5E%7B-1%7D%20%3D%20%5Cfrac%7B1%7D%7Bdet%28A%29%7D%0A%5Cbegin%7Bbmatrix%7D%0Ad%20%26%20-b%20%5Cnewline%0A-c%20%26%20a%0A%5Cend%7Bbmatrix%7D%0A"></span>
+其中 <span class="ka-inline" data-tex="A%5E%7B-1%7D"></span> 为矩阵逆，<span class="ka-inline" data-tex="det%28A%29"></span>为行列式(<span class="ka-inline" data-tex="det%28A%29%5Cneq0"></span>），后面的矩阵则代表的是矩阵A交换和取负后的矩阵。</p>
+<p>比如矩阵A为如下，然后来举例如何计算：</p>
+<div class="ka-block" data-tex="%0AA%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A2%20%26%201%20%5Cnewline%0A3%20%26%204%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>其内部顺序为：</p>
+<div class="ka-block" data-tex="%0AA%20%3D%0A%5Cbegin%7Bbmatrix%7D%0Aa%20%26%20b%20%5Cnewline%0Ac%20%26%20d%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<h3>计算行列式</h3>
+<p>计算行列式det需要注意其结果不能为0，计算公式表达为：</p>
+<div class="ka-block" data-tex="%0Adet%28A%29%20%3D%20ad%20-%20bc%0A"></div>
+<p>按照上面的例子计算：</p>
+<div class="ka-block" data-tex="%0Adet%28A%29%3D2%20%5Ccdot%204%20-%201%20%5Ccdot%203%0A"></div>
+<h3>交换和取负</h3>
+<p>把原矩阵的a,d互换位置，然后将b,c取负，即得到：</p>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A4%20%26%20-1%20%5Cnewline%0A-3%20%26%202%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<h2>除以行列式</h2>
+<p>集合上面的计算结果，然后计算矩阵逆，因为矩阵中没有除法，所以每个矩阵元素都乘以：</p>
+<div class="ka-block" data-tex="%0AA%5E%7B-1%7D%20%3D%20%5Cfrac%7B1%7D%7B5%7D%0A%5Cbegin%7Bbmatrix%7D%0A4%20%26%20-1%20%5Cnewline%0A-3%20%26%202%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>上面进一步计算等于：</p>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A%5Cfrac%7B4%7D%7B5%7D%20%26%20-%5Cfrac%7B1%7D%7B5%7D%20%5Cnewline%0A-%5Cfrac%7B3%7D%7B5%7D%20%26%20%5Cfrac%7B2%7D%7B5%7D%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<p>结果为：</p>
+<div class="ka-block" data-tex="%0AA%5E%7B-1%7D%20%3D%0A%5Cbegin%7Bbmatrix%7D%0A0.8%20%26%20-0.2%20%5Cnewline%0A-0.6%20%26%200.4%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<h3>结果检验</h3>
+<p>因为在最早提到了矩阵的逆计算是符合如下公式的：</p>
+<div class="ka-block" data-tex="%0AA%20%5Ccdot%20A%5E%7B-1%7D%20%3D%20I%0A"></div>
+<p>而其中的I为单位矩阵的一种特殊矩阵，其形式表现为对角线全为1，其余全部为0，所以可以通过计算矩阵乘以矩阵逆来检验结果：</p>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A2%20%26%201%20%5Cnewline%0A3%20%26%204%0A%5Cend%7Bbmatrix%7D%0A%5Ccdot%0A%5Cbegin%7Bbmatrix%7D%0A0.8%20%26%20-0.2%20%5Cnewline%0A-0.6%20%26%200.4%0A%5Cend%7Bbmatrix%7D%0A"></div>
+<div class="ka-block" data-tex="%0A%5Cbegin%7Bbmatrix%7D%0A1%20%26%200%20%5Cnewline%0A0%20%26%201%0A%5Cend%7Bbmatrix%7D%0A"></div>
+</div>
+    
+  </div>
+</article>
+
+
+    <footer class="pub-footer">
+      <div class="inner">© Lucas&#39;s Blog · 2026</div>
+    </footer>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+  <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function renderMath() {
+        if (!window.katex) return;
+        var nodes = document.querySelectorAll('.ka-inline,.ka-block');
+        for (var k = 0; k < nodes.length; k++) {
+          var el = nodes[k];
+          if (el.getAttribute('data-done')) continue;
+          var tex = decodeURIComponent(el.getAttribute('data-tex') || '');
+          try {
+            window.katex.render(tex, el, { displayMode: el.classList.contains('ka-block'), throwOnError: false });
+            el.setAttribute('data-done', '1');
+          } catch (e) { el.textContent = tex; }
+        }
+      }
+      if (document.readyState !== 'loading') renderMath();
+      else document.addEventListener('DOMContentLoaded', renderMath);
+      window.addEventListener('load', renderMath);
+    })();
+  </script>
+</body>
+</html>
